@@ -1,0 +1,19 @@
+# Terraform/OpenTofu files
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.plan
+crash.log
+
+# Local configuration files
+*.tfvars
+*.tfvars.json
+
+# Override files
+_override.tf
+_override.tf.json
+
+# CLI configuration files
+.terraformrc
+terraform.rc
