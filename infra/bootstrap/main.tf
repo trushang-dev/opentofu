@@ -1,8 +1,12 @@
-# Bootstrap module: Creates S3 bucket for OpenTofu state with encryption and versioning
-# This should be run once per AWS account/region
+# Bootstrap: creates the S3 bucket used to store remote state for all environments.
+# Run once per AWS account. State for this stack stays local.
+#
+# Usage:
+#   tofu init
+#   tofu apply -var="state_bucket_name=<your-globally-unique-name>"
 
 terraform {
-  required_version = ">= 1.8.0"
+  required_version = ">= 1.10.0"
 
   required_providers {
     aws = {
@@ -13,7 +17,7 @@ terraform {
 }
 
 provider "aws" {
-  region = "ap-south-1"
+  region = var.region
 
   default_tags {
     tags = {
@@ -24,54 +28,49 @@ provider "aws" {
   }
 }
 
-resource "aws_kms_key" "state_bucket_key" {
-  description             = "KMS key for encrypting OpenTofu state bucket"
-  deletion_window_in_days = 30
-  enable_key_rotation     = true
-
-  tags = {
-    Name = "three-tier-state-bucket-key"
-  }
+variable "state_bucket_name" {
+  type        = string
+  description = "Globally unique S3 bucket name for OpenTofu remote state"
 }
 
-resource "aws_kms_alias" "state_bucket_key_alias" {
-  name          = "alias/three-tier-state-bucket-key"
-  target_key_id = aws_kms_key.state_bucket_key.key_id
+variable "region" {
+  type        = string
+  description = "AWS region"
+  default     = "ap-south-1"
 }
 
-resource "aws_s3_bucket" "state_bucket" {
-  bucket = "three-tier-opentofu-state" # Change this to a globally unique name
+resource "aws_s3_bucket" "state" {
+  bucket = var.state_bucket_name
 
   tags = {
-    Name = "three-tier-opentofu-state-bucket"
+    Name = var.state_bucket_name
   }
 
   lifecycle {
-    prevent_destroy = true # Prevent accidental deletion of state bucket
+    prevent_destroy = true
   }
 }
 
-resource "aws_s3_bucket_versioning" "state_bucket_versioning" {
-  bucket = aws_s3_bucket.state_bucket.id
+resource "aws_s3_bucket_versioning" "state" {
+  bucket = aws_s3_bucket.state.id
 
   versioning_configuration {
     status = "Enabled"
   }
 }
 
-resource "aws_s3_bucket_server_side_encryption_configuration" "state_bucket_encryption" {
-  bucket = aws_s3_bucket.state_bucket.id
+resource "aws_s3_bucket_server_side_encryption_configuration" "state" {
+  bucket = aws_s3_bucket.state.id
 
   rule {
     apply_server_side_encryption_by_default {
-      kms_master_key_id = aws_kms_key.state_bucket_key.arn
-      sse_algorithm     = "aws:kms"
+      sse_algorithm = "AES256"
     }
   }
 }
 
-resource "aws_s3_bucket_public_access_block" "state_bucket_access" {
-  bucket = aws_s3_bucket.state_bucket.id
+resource "aws_s3_bucket_public_access_block" "state" {
+  bucket = aws_s3_bucket.state.id
 
   block_public_acls       = true
   block_public_policy     = true
@@ -79,37 +78,38 @@ resource "aws_s3_bucket_public_access_block" "state_bucket_access" {
   restrict_public_buckets = true
 }
 
-resource "aws_dynamodb_table" "state_lock" {
-  name         = "three-tier-opentofu-state-lock"
-  billing_mode = "PAY_PER_REQUEST"
-  hash_key     = "LockID"
+# Deny any request that does not use TLS
+resource "aws_s3_bucket_policy" "state_tls_only" {
+  bucket = aws_s3_bucket.state.id
 
-  attribute {
-    name = "LockID"
-    type = "S"
-  }
-
-  tags = {
-    Name = "three-tier-opentofu-state-lock"
-  }
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid       = "DenyNonTLS"
+        Effect    = "Deny"
+        Principal = "*"
+        Action    = "s3:*"
+        Resource = [
+          aws_s3_bucket.state.arn,
+          "${aws_s3_bucket.state.arn}/*"
+        ]
+        Condition = {
+          Bool = {
+            "aws:SecureTransport" = "false"
+          }
+        }
+      }
+    ]
+  })
 }
 
 output "state_bucket_name" {
-  value       = aws_s3_bucket.state_bucket.bucket
-  description = "Name of the S3 bucket for storing OpenTofu state"
+  value       = aws_s3_bucket.state.bucket
+  description = "Name of the S3 bucket — copy this into envs/*/backend.tf"
 }
 
 output "state_bucket_arn" {
-  value       = aws_s3_bucket.state_bucket.arn
-  description = "ARN of the S3 bucket for storing OpenTofu state"
-}
-
-output "dynamodb_table_name" {
-  value       = aws_dynamodb_table.state_lock.name
-  description = "Name of the DynamoDB table for state locking"
-}
-
-output "kms_key_arn" {
-  value       = aws_kms_key.state_bucket_key.arn
-  description = "ARN of the KMS key for state bucket encryption"
+  value       = aws_s3_bucket.state.arn
+  description = "ARN of the S3 state bucket"
 }
