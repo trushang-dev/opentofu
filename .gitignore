@@ -6,9 +6,11 @@
 *.plan
 crash.log
 
-# Local configuration files
-*.tfvars
-*.tfvars.json
+# Local override variable files (secrets/personal overrides)
+*.auto.tfvars
+*.auto.tfvars.json
+# Allow env-specific tfvars (dev.tfvars, prod.tfvars) — no secrets, passwords use Secrets Manager
+# *.tfvars
 
 # Override files
 _override.tf
