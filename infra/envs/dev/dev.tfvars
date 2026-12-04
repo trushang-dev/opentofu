@@ -1,13 +1,12 @@
-# Development environment variables
-
 region  = "ap-south-1"
 project = "myproject"
 env     = "dev"
 
-vpc_cidr           = "10.10.0.0/16"
 azs                = ["ap-south-1a", "ap-south-1b"]
+vpc_cidr           = "10.10.0.0/16"
 single_nat_gateway = true
 
+app_port          = 8080
 app_instance_type = "t3.micro"
 app_min_size      = 1
 app_max_size      = 2
@@ -21,4 +20,7 @@ db_backup_retention      = 1
 db_deletion_protection   = false
 db_skip_final_snapshot   = true
 
-acm_certificate_arn = "" # HTTP only for dev
+alb_deletion_protection = false
+
+# HTTP only — set a real ACM ARN to enable HTTPS
+acm_certificate_arn = ""

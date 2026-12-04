@@ -1,10 +1,7 @@
-# Main configuration for prod environment
-
 locals {
   name = "${var.project}-${var.env}"
 }
 
-# Network module
 module "network" {
   source = "../../modules/network"
 
@@ -14,17 +11,15 @@ module "network" {
   single_nat_gateway = var.single_nat_gateway
 }
 
-# Security module
 module "security" {
   source = "../../modules/security"
 
   name     = local.name
   vpc_id   = module.network.vpc_id
-  app_port = 8080
+  app_port = var.app_port
   db_port  = 3306
 }
 
-# Database module
 module "database" {
   source = "../../modules/database"
 
@@ -40,7 +35,6 @@ module "database" {
   skip_final_snapshot     = var.db_skip_final_snapshot
 }
 
-# Web module
 module "web" {
   source = "../../modules/web"
 
@@ -48,10 +42,11 @@ module "web" {
   vpc_id              = module.network.vpc_id
   public_subnet_ids   = module.network.public_subnet_ids
   alb_sg_id           = module.security.alb_sg_id
+  app_port            = var.app_port
   acm_certificate_arn = var.acm_certificate_arn
+  deletion_protection = var.alb_deletion_protection
 }
 
-# App module
 module "app" {
   source = "../../modules/app"
 
@@ -65,4 +60,8 @@ module "app" {
   desired_capacity = var.app_desired
   db_endpoint      = module.database.endpoint
   db_secret_arn    = module.database.secret_arn
+  tags = {
+    Project     = var.project
+    Environment = var.env
+  }
 }

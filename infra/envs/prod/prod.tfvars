@@ -1,13 +1,12 @@
-# Production environment variables
-
 region  = "ap-south-1"
 project = "myproject"
 env     = "prod"
 
-vpc_cidr           = "10.20.0.0/16"
 azs                = ["ap-south-1a", "ap-south-1b"]
-single_nat_gateway = false # One NAT per AZ for high availability
+vpc_cidr           = "10.20.0.0/16"
+single_nat_gateway = false
 
+app_port          = 8080
 app_instance_type = "t3.medium"
 app_min_size      = 2
 app_max_size      = 6
@@ -21,5 +20,7 @@ db_backup_retention      = 14
 db_deletion_protection   = true
 db_skip_final_snapshot   = false
 
-# Note: Replace with actual ACM certificate ARN
-acm_certificate_arn = "REPLACE-ME"
+alb_deletion_protection = true
+
+# set a real ACM ARN (arn:aws:acm:ap-south-1:...) to enable HTTPS
+acm_certificate_arn = ""
