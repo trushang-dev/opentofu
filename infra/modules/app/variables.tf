@@ -51,3 +51,9 @@ variable "db_secret_arn" {
   type        = string
   description = "ARN of the database secret in Secrets Manager"
 }
+
+variable "tags" {
+  type        = map(string)
+  description = "Additional tags applied to instance and volume tag_specifications"
+  default     = {}
+}

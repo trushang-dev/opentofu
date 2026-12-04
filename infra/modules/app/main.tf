@@ -1,7 +1,6 @@
-# App module: Creates EC2 Auto Scaling Group, IAM roles, and launch template
+# App module: IAM role, launch template, Auto Scaling Group
 
-# Get latest Amazon Linux 2023 AMI
-data "aws_ssm_parameter" "amazon_linux_2023" {
+data "aws_ssm_parameter" "al2023" {
   name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
 }
 
@@ -11,15 +10,11 @@ resource "aws_iam_role" "app" {
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [
-      {
-        Action = "sts:AssumeRole"
-        Effect = "Allow"
-        Principal = {
-          Service = "ec2.amazonaws.com"
-        }
-      }
-    ]
+    Statement = [{
+      Action    = "sts:AssumeRole"
+      Effect    = "Allow"
+      Principal = { Service = "ec2.amazonaws.com" }
+    }]
   })
 
   tags = {
@@ -27,41 +22,26 @@ resource "aws_iam_role" "app" {
   }
 }
 
-# Attach SSM managed policy
 resource "aws_iam_role_policy_attachment" "ssm" {
   role       = aws_iam_role.app.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }
 
-# Inline policy for Secrets Manager access to DB password
-resource "aws_iam_policy" "secrets_access" {
-  name        = "${var.name}-secrets-access"
-  description = "Allow EC2 to read database secret"
+# Inline policy — GetSecretValue on this secret only
+resource "aws_iam_role_policy" "secrets" {
+  name = "${var.name}-secrets"
+  role = aws_iam_role.app.id
 
   policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [
-      {
-        Action = [
-          "secretsmanager:GetSecretValue"
-        ]
-        Effect   = "Allow"
-        Resource = [var.db_secret_arn]
-      }
-    ]
+    Statement = [{
+      Effect   = "Allow"
+      Action   = ["secretsmanager:GetSecretValue"]
+      Resource = [var.db_secret_arn]
+    }]
   })
-
-  tags = {
-    Name = "${var.name}-secrets-access"
-  }
 }
 
-resource "aws_iam_role_policy_attachment" "secrets_access" {
-  role       = aws_iam_role.app.name
-  policy_arn = aws_iam_policy.secrets_access.arn
-}
-
-# IAM instance profile
 resource "aws_iam_instance_profile" "app" {
   name = "${var.name}-app-profile"
   role = aws_iam_role.app.name
@@ -71,11 +51,10 @@ resource "aws_iam_instance_profile" "app" {
   }
 }
 
-# Launch template
 resource "aws_launch_template" "main" {
   name          = "${var.name}-lt"
   instance_type = var.instance_type
-  image_id      = data.aws_ssm_parameter.amazon_linux_2023.value
+  image_id      = data.aws_ssm_parameter.al2023.value
 
   iam_instance_profile {
     name = aws_iam_instance_profile.app.name
@@ -89,7 +68,6 @@ resource "aws_launch_template" "main" {
 
   block_device_mappings {
     device_name = "/dev/xvda"
-
     ebs {
       volume_size = 20
       volume_type = "gp3"
@@ -99,7 +77,7 @@ resource "aws_launch_template" "main" {
 
   metadata_options {
     http_endpoint               = "enabled"
-    http_tokens                 = "required" # IMDSv2 required
+    http_tokens                 = "required" # IMDSv2
     http_put_response_hop_limit = 2
     instance_metadata_tags      = "enabled"
   }
@@ -111,18 +89,12 @@ resource "aws_launch_template" "main" {
 
   tag_specifications {
     resource_type = "instance"
-
-    tags = {
-      Name = "${var.name}-instance"
-    }
+    tags          = merge({ Name = "${var.name}-instance" }, var.tags)
   }
 
   tag_specifications {
     resource_type = "volume"
-
-    tags = {
-      Name = "${var.name}-volume"
-    }
+    tags          = merge({ Name = "${var.name}-volume" }, var.tags)
   }
 
   tags = {
@@ -130,7 +102,6 @@ resource "aws_launch_template" "main" {
   }
 }
 
-# Auto Scaling Group
 resource "aws_autoscaling_group" "main" {
   name                = "${var.name}-asg"
   vpc_zone_identifier = var.app_subnet_ids
@@ -139,19 +110,17 @@ resource "aws_autoscaling_group" "main" {
   max_size         = var.max_size
   desired_capacity = var.desired_capacity
 
-  target_group_arns = [var.target_group_arn]
-
-  launch_template {
-    id      = aws_launch_template.main.id
-    version = "$Latest"
-  }
-
+  target_group_arns         = [var.target_group_arn]
   health_check_type         = "ELB"
   health_check_grace_period = 300
 
+  launch_template {
+    id      = aws_launch_template.main.id
+    version = aws_launch_template.main.latest_version
+  }
+
   instance_refresh {
     strategy = "Rolling"
-
     preferences {
       min_healthy_percentage = 50
     }
@@ -160,12 +129,6 @@ resource "aws_autoscaling_group" "main" {
   tag {
     key                 = "Name"
     value               = "${var.name}-instance"
-    propagate_at_launch = true
-  }
-
-  tag {
-    key                 = "Environment"
-    value               = "app"
     propagate_at_launch = true
   }
 }
