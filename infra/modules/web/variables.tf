@@ -35,3 +35,9 @@ variable "acm_certificate_arn" {
   description = "ARN of the ACM certificate for HTTPS (empty for HTTP only)"
   default     = ""
 }
+
+variable "deletion_protection" {
+  type        = bool
+  description = "Enable ALB deletion protection"
+  default     = false
+}
