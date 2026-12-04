@@ -28,19 +28,38 @@ variable "min_size" {
   type        = number
   description = "Minimum number of instances in ASG"
   default     = 1
+
+  validation {
+    condition     = var.min_size >= 0
+    error_message = "min_size must be >= 0."
+  }
 }
 
 variable "max_size" {
   type        = number
   description = "Maximum number of instances in ASG"
   default     = 2
+
+  validation {
+    condition     = var.max_size >= 1
+    error_message = "max_size must be >= 1."
+  }
 }
 
 variable "desired_capacity" {
   type        = number
   description = "Desired number of instances in ASG"
   default     = 1
+
+  validation {
+    condition     = var.desired_capacity >= 0
+    error_message = "desired_capacity must be >= 0."
+  }
 }
+
+# Note: cross-variable validation (e.g. max_size >= min_size, desired_capacity <= max_size)
+# is not supported in OpenTofu/Terraform variable blocks. AWS will reject invalid combinations
+# at apply time.
 
 variable "db_endpoint" {
   type        = string
