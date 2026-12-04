@@ -13,7 +13,7 @@ variable "project" {
 variable "env" {
   type        = string
   description = "Environment name"
-  default     = "dev"
+  default     = "prod"
 }
 
 variable "vpc_cidr" {

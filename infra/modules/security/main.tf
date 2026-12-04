@@ -5,7 +5,7 @@ resource "aws_security_group" "alb" {
   name        = "${var.name}-alb-sg"
   description = "Security group for Application Load Balancer"
   vpc_id      = var.vpc_id
-  
+
   tags = {
     Name = "${var.name}-alb-sg"
   }
@@ -46,7 +46,7 @@ resource "aws_security_group" "app" {
   name        = "${var.name}-app-sg"
   description = "Security group for application instances"
   vpc_id      = var.vpc_id
-  
+
   tags = {
     Name = "${var.name}-app-sg"
   }
@@ -77,7 +77,7 @@ resource "aws_security_group" "db" {
   name        = "${var.name}-db-sg"
   description = "Security group for database"
   vpc_id      = var.vpc_id
-  
+
   tags = {
     Name = "${var.name}-db-sg"
   }

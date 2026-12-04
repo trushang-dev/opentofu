@@ -3,7 +3,7 @@
 
 terraform {
   required_version = ">= 1.8.0"
-  
+
   required_providers {
     aws = {
       source  = "hashicorp/aws"
@@ -14,7 +14,7 @@ terraform {
 
 provider "aws" {
   region = "ap-south-1"
-  
+
   default_tags {
     tags = {
       Project   = "three-tier-infra"
@@ -28,7 +28,7 @@ resource "aws_kms_key" "state_bucket_key" {
   description             = "KMS key for encrypting OpenTofu state bucket"
   deletion_window_in_days = 30
   enable_key_rotation     = true
-  
+
   tags = {
     Name = "three-tier-state-bucket-key"
   }
@@ -40,20 +40,20 @@ resource "aws_kms_alias" "state_bucket_key_alias" {
 }
 
 resource "aws_s3_bucket" "state_bucket" {
-  bucket = "three-tier-opentofu-state"  # Change this to a globally unique name
-  
+  bucket = "three-tier-opentofu-state" # Change this to a globally unique name
+
   tags = {
     Name = "three-tier-opentofu-state-bucket"
   }
-  
+
   lifecycle {
-    prevent_destroy = true  # Prevent accidental deletion of state bucket
+    prevent_destroy = true # Prevent accidental deletion of state bucket
   }
 }
 
 resource "aws_s3_bucket_versioning" "state_bucket_versioning" {
   bucket = aws_s3_bucket.state_bucket.id
-  
+
   versioning_configuration {
     status = "Enabled"
   }
@@ -61,7 +61,7 @@ resource "aws_s3_bucket_versioning" "state_bucket_versioning" {
 
 resource "aws_s3_bucket_server_side_encryption_configuration" "state_bucket_encryption" {
   bucket = aws_s3_bucket.state_bucket.id
-  
+
   rule {
     apply_server_side_encryption_by_default {
       kms_master_key_id = aws_kms_key.state_bucket_key.arn
@@ -72,7 +72,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "state_bucket_encr
 
 resource "aws_s3_bucket_public_access_block" "state_bucket_access" {
   bucket = aws_s3_bucket.state_bucket.id
-  
+
   block_public_acls       = true
   block_public_policy     = true
   ignore_public_acls      = true
@@ -80,15 +80,15 @@ resource "aws_s3_bucket_public_access_block" "state_bucket_access" {
 }
 
 resource "aws_dynamodb_table" "state_lock" {
-  name           = "three-tier-opentofu-state-lock"
-  billing_mode   = "PAY_PER_REQUEST"
-  hash_key       = "LockID"
-  
+  name         = "three-tier-opentofu-state-lock"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "LockID"
+
   attribute {
     name = "LockID"
     type = "S"
   }
-  
+
   tags = {
     Name = "three-tier-opentofu-state-lock"
   }
