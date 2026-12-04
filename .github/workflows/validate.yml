@@ -1,0 +1,34 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up OpenTofu
+        uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: "1.10.0"
+
+      - name: Check formatting
+        run: tofu fmt -check -recursive
+        working-directory: infra
+
+      - name: Validate dev
+        working-directory: infra/envs/dev
+        run: |
+          tofu init -backend=false
+          tofu validate
+
+      - name: Validate prod
+        working-directory: infra/envs/prod
+        run: |
+          tofu init -backend=false
+          tofu validate
