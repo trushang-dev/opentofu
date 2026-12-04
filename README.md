@@ -390,7 +390,7 @@ cd infra/envs/prod && tofu init -backend=false && tofu validate
 
 ## About
 
-Built as a portfolio reference for production AWS infrastructure engineering. The design choices prioritise security and operational correctness over brevity — every default is intentional.
+Built by **[Trushang Suthar](https://www.linkedin.com/in/trushang-suthar/)** as a portfolio reference for production AWS infrastructure engineering. The design choices prioritise security and operational correctness over brevity — every default is intentional.
 
 If you use this as a base for your own infrastructure, the three things you must replace before going to production are:
 
@@ -402,7 +402,7 @@ Everything else is ready to deploy.
 
 ---
 
-**Connect** · [LinkedIn](https://linkedin.com/in/your-profile) · [Twitter / X](https://x.com/your-handle) · [Portfolio](https://your-website.com)
+**Connect** · [LinkedIn](https://www.linkedin.com/in/trushang-suthar/)
 
 ---
 
