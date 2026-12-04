@@ -1,8 +1,6 @@
 [![OpenTofu](https://img.shields.io/badge/OpenTofu-%3E%3D1.10.0-7B42BC?logo=opentofu&logoColor=white)](https://opentofu.org/)
 [![AWS Provider](https://img.shields.io/badge/AWS_Provider-~%3E5.0-FF9900?logo=amazon-aws&logoColor=white)](https://registry.terraform.io/providers/hashicorp/aws/latest)
-[![Validate](https://github.com/YOUR-USERNAME/YOUR-REPO/actions/workflows/validate.yml/badge.svg)](https://github.com/YOUR-USERNAME/YOUR-REPO/actions/workflows/validate.yml)
-
-> **Replace `YOUR-USERNAME/YOUR-REPO` in the CI badge above with your actual GitHub repository path.**
+[![Validate](https://github.com/trushang-dev/opentofu/actions/workflows/validate.yml/badge.svg)](https://github.com/trushang-dev/opentofu/actions/workflows/validate.yml)
 
 # AWS 3-Tier Infrastructure — OpenTofu
 
@@ -88,8 +86,8 @@ Each environment folder contains `backend.tf` (S3 state key), `versions.tf` (req
 **1. Clone the repository**
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/YOUR-REPO.git
-cd YOUR-REPO
+git clone https://github.com/trushang-dev/opentofu.git
+cd opentofu
 ```
 
 **2. Configure AWS credentials**
