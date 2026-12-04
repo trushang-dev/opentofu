@@ -1,6 +1,6 @@
 output "alb_dns_name" {
   value       = module.web.alb_dns_name
-  description = "DNS name of the Application Load Balancer"
+  description = "ALB DNS name — point your CNAME here"
 }
 
 output "db_endpoint" {
@@ -10,21 +10,15 @@ output "db_endpoint" {
 
 output "db_secret_arn" {
   value       = module.database.secret_arn
-  description = "ARN of the database secret in Secrets Manager"
-  sensitive   = true
+  description = "Secrets Manager ARN for the RDS master password"
 }
 
 output "vpc_id" {
   value       = module.network.vpc_id
-  description = "ID of the VPC"
+  description = "VPC ID"
 }
 
 output "asg_name" {
   value       = module.app.asg_name
-  description = "Name of the Auto Scaling Group"
-}
-
-output "db_instance_id" {
-  value       = module.database.db_instance_id
-  description = "RDS instance ID"
+  description = "Auto Scaling Group name"
 }
