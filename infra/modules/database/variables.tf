@@ -58,7 +58,7 @@ variable "skip_final_snapshot" {
 variable "engine_version" {
   type        = string
   description = "MySQL engine version"
-  default     = "8.0"
+  default     = "8.4"
 }
 
 variable "db_name" {
