@@ -1,22 +1,33 @@
-# Terraform/OpenTofu files
+# OpenTofu / Terraform working directories — never commit these
 .terraform/
+
+# State files — managed remotely; never commit locally
 *.tfstate
 *.tfstate.*
+
+# Plan files
 *.tfplan
 *.plan
+
+# Crash log
 crash.log
 
-# Local override variable files (secrets/personal overrides)
+# Local override variable files (personal/secret overrides)
 *.auto.tfvars
 *.auto.tfvars.json
-# Allow env-specific tfvars (dev.tfvars, prod.tfvars) — no secrets, passwords use Secrets Manager
-# *.tfvars
 
-# Override files
+# CLI override files
 _override.tf
 _override.tf.json
+*.override.tf
+*.override.tf.json
 
 # CLI configuration files
 .terraformrc
 terraform.rc
+
+# Repo-specific
 opentofu.zip
+
+# Explicitly keep lock files — these must be committed
+# .terraform.lock.hcl  (negation rule shown for clarity; the pattern above doesn't match it)
